@@ -55,6 +55,7 @@ test('release selection fails closed on draft/channel/version/digest/size/identi
 
 test('archive inspection rejects extra files, duplicates, identity conflicts and channel promotion', () => {
   validateVsix('package.vsix', request, archive());
+  validateVsix('package.vsix', request, archive({ entries: [...files, 'extension/dist/typescript.js'] }));
   for (const entries of [[...files, 'extension/src/internal.ts'], [...files, '../outside'], [...files, files[0]], files.slice(1)]) {
     assert.throws(() => validateVsix('package.vsix', request, archive({ entries })));
   }

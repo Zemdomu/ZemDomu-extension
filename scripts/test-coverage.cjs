@@ -18,16 +18,7 @@ fs.rmSync(path.join(root, 'coverage'), { recursive: true, force: true });
 run(process.env.npm_execpath, ['test']);
 try {
   run(require.resolve('typescript/bin/tsc'), ['-p', 'tsconfig.json', '--sourceMap', '--inlineSources']);
-  require('esbuild').buildSync({
-    entryPoints: [path.join(root, 'src', 'extension.ts')],
-    bundle: true,
-    platform: 'node',
-    format: 'cjs',
-    external: ['vscode'],
-    outfile: path.join(root, 'dist', 'extension.js'),
-    sourcemap: true,
-    sourcesContent: true,
-  });
+  run(path.join(root, 'scripts', 'bundle.cjs'), ['--coverage']);
   validateSourceMaps(root);
   // Call the shared test bodies directly: npm posttest would delete the maps
   // before c8 can remap and report the collected V8 counters.
