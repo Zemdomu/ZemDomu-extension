@@ -100,6 +100,37 @@ Rules and per-rule severity:
 - `requireSingleMain`
 - `ariaValidAttrValue`
 - `requirePageH1`
+- `requireKeyboardInteraction`
+- `noNestedInteractive`
+- `validAriaReferences`
+- `requireAriaChecked`
+- `requireComboboxAriaControls`
+- `ariaHiddenFocus`
+- `ariaValidAttr`
+- `ariaRoles`
+- `ariaAllowedAttr`
+- `requireAriaWidgetName`
+- `validAutocomplete`
+- `requireDialogName`
+- `requireHoverKeyboardAccess`
+- `requireActiveDescendantFocus`
+- `requireOpenListboxOptions`
+- `allowViewportZoom`
+- `requireAriaParent`
+- `noUnsupportedListboxControls`
+
+The extension includes the [18 checks added in Core 2.2.0](https://zemdomu.dev/docs#core-2-2).
+For configured-page checks such as `validAriaReferences` (`ZMD025`), add the page
+route and workspace-relative entry file to the folder settings.
+
+```json
+{
+  "zemdomu.pages": [{ "route": "/products", "entryFile": "src/Products.tsx" }]
+}
+```
+
+Saved-file and workspace scans use these entries when cross-component analysis
+is enabled. Live edits use the active buffer for file-level checks.
 
 Inline disabling:
 

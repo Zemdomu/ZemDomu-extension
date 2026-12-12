@@ -12,7 +12,7 @@
   },
   "homepage": "https://zemdomu.dev/",
   "funding": "https://buymeacoffee.com/zemdomu",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "author": "Zacharias Eryd Berlin",
   "license": "MIT",
   "engines": {
@@ -84,6 +84,32 @@
           "default": 50,
           "scope": "resource",
           "description": "Maximum local dependency depth followed during cross-component analysis. Set to 0 to analyze only direct entries."
+        },
+        "zemdomu.pages": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "description": "Explicit composed pages for this workspace folder. Saved-file and workspace scans include each page entry and its supported local dependencies.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "route",
+              "entryFile"
+            ],
+            "properties": {
+              "route": {
+                "type": "string",
+                "pattern": "^/",
+                "description": "Page identity, for example /products."
+              },
+              "entryFile": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Workspace-relative JSX, TSX, or Vue entry, for example src/Page.tsx."
+              }
+            }
+          }
         },
         "zemdomu.devMode": {
           "type": "boolean",
@@ -204,6 +230,114 @@
           "type": "boolean",
           "default": true,
           "description": "Advisory: warn when a composed page has no deterministically resolved H1 heading."
+        },
+        "zemdomu.rules.requireKeyboardInteraction": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD023](https://zemdomu.dev/docs/requireKeyboardInteraction)."
+        },
+        "zemdomu.rules.noNestedInteractive": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD024](https://zemdomu.dev/docs/noNestedInteractive)."
+        },
+        "zemdomu.rules.validAriaReferences": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD025](https://zemdomu.dev/docs/validAriaReferences)."
+        },
+        "zemdomu.rules.requireAriaChecked": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD026](https://zemdomu.dev/docs/requireAriaChecked)."
+        },
+        "zemdomu.rules.requireComboboxAriaControls": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD027](https://zemdomu.dev/docs/requireComboboxAriaControls)."
+        },
+        "zemdomu.rules.ariaHiddenFocus": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD028](https://zemdomu.dev/docs/ariaHiddenFocus)."
+        },
+        "zemdomu.rules.ariaValidAttr": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD029](https://zemdomu.dev/docs/ariaValidAttr)."
+        },
+        "zemdomu.rules.ariaRoles": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD030](https://zemdomu.dev/docs/ariaRoles)."
+        },
+        "zemdomu.rules.ariaAllowedAttr": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD031](https://zemdomu.dev/docs/ariaAllowedAttr)."
+        },
+        "zemdomu.rules.requireAriaWidgetName": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD032](https://zemdomu.dev/docs/requireAriaWidgetName)."
+        },
+        "zemdomu.rules.validAutocomplete": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD033](https://zemdomu.dev/docs/validAutocomplete)."
+        },
+        "zemdomu.rules.requireDialogName": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD034](https://zemdomu.dev/docs/requireDialogName)."
+        },
+        "zemdomu.rules.requireHoverKeyboardAccess": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD035](https://zemdomu.dev/docs/requireHoverKeyboardAccess)."
+        },
+        "zemdomu.rules.requireActiveDescendantFocus": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD036](https://zemdomu.dev/docs/requireActiveDescendantFocus)."
+        },
+        "zemdomu.rules.requireOpenListboxOptions": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD037](https://zemdomu.dev/docs/requireOpenListboxOptions)."
+        },
+        "zemdomu.rules.allowViewportZoom": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD038](https://zemdomu.dev/docs/allowViewportZoom)."
+        },
+        "zemdomu.rules.requireAriaParent": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD039](https://zemdomu.dev/docs/requireAriaParent)."
+        },
+        "zemdomu.rules.noUnsupportedListboxControls": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable [ZMD040](https://zemdomu.dev/docs/noUnsupportedListboxControls)."
         },
         "zemdomu.severity.requireSectionHeading": {
           "type": "string",
@@ -402,6 +536,186 @@
           ],
           "default": "warning",
           "description": "Severity for the requirePageH1 rule."
+        },
+        "zemdomu.severity.requireKeyboardInteraction": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "warning",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD023](https://zemdomu.dev/docs/requireKeyboardInteraction)."
+        },
+        "zemdomu.severity.noNestedInteractive": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "warning",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD024](https://zemdomu.dev/docs/noNestedInteractive)."
+        },
+        "zemdomu.severity.validAriaReferences": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "warning",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD025](https://zemdomu.dev/docs/validAriaReferences)."
+        },
+        "zemdomu.severity.requireAriaChecked": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD026](https://zemdomu.dev/docs/requireAriaChecked)."
+        },
+        "zemdomu.severity.requireComboboxAriaControls": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD027](https://zemdomu.dev/docs/requireComboboxAriaControls)."
+        },
+        "zemdomu.severity.ariaHiddenFocus": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD028](https://zemdomu.dev/docs/ariaHiddenFocus)."
+        },
+        "zemdomu.severity.ariaValidAttr": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD029](https://zemdomu.dev/docs/ariaValidAttr)."
+        },
+        "zemdomu.severity.ariaRoles": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD030](https://zemdomu.dev/docs/ariaRoles)."
+        },
+        "zemdomu.severity.ariaAllowedAttr": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD031](https://zemdomu.dev/docs/ariaAllowedAttr)."
+        },
+        "zemdomu.severity.requireAriaWidgetName": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD032](https://zemdomu.dev/docs/requireAriaWidgetName)."
+        },
+        "zemdomu.severity.validAutocomplete": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD033](https://zemdomu.dev/docs/validAutocomplete)."
+        },
+        "zemdomu.severity.requireDialogName": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD034](https://zemdomu.dev/docs/requireDialogName)."
+        },
+        "zemdomu.severity.requireHoverKeyboardAccess": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "warning",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD035](https://zemdomu.dev/docs/requireHoverKeyboardAccess)."
+        },
+        "zemdomu.severity.requireActiveDescendantFocus": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD036](https://zemdomu.dev/docs/requireActiveDescendantFocus)."
+        },
+        "zemdomu.severity.requireOpenListboxOptions": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD037](https://zemdomu.dev/docs/requireOpenListboxOptions)."
+        },
+        "zemdomu.severity.allowViewportZoom": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD038](https://zemdomu.dev/docs/allowViewportZoom)."
+        },
+        "zemdomu.severity.requireAriaParent": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD039](https://zemdomu.dev/docs/requireAriaParent)."
+        },
+        "zemdomu.severity.noUnsupportedListboxControls": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "default": "error",
+          "scope": "resource",
+          "markdownDescription": "Severity for [ZMD040](https://zemdomu.dev/docs/noUnsupportedListboxControls)."
         }
       }
     }
@@ -451,7 +765,8 @@
     "minimatch@^9.0.0": "9.0.7",
     "minimatch@^10.0.0": "10.2.4",
     "qs@^6.14.0": "6.17.1",
-    "yauzl@^2.3.1": "3.4.0"
+    "yauzl@^2.3.1": "3.4.0",
+    "cross-spawn": "7.1.1"
   },
   "icon": "images/icon.png",
   "readme": "docs/USER_GUIDE.md",
@@ -460,6 +775,6 @@
     "theme": "dark"
   },
   "dependencies": {
-    "zemdomu": "^2.1.0"
+    "zemdomu": "2.2.0"
   }
 }

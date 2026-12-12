@@ -16,6 +16,7 @@ const tests = [
   ["tests/all-rules.test.js"],
   ["tests/rule-surface.test.js"],
   ["tests/canonical-diagnostics.test.js"],
+  ["tests/configured-pages.test.js"],
   ["tests/fuzz-properties.test.js"],
   ["tests/unique-ids.test.js"],
   ["tests/cross-component-extension.test.js"],

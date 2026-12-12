@@ -1,5 +1,12 @@
 ## Unreleased
 
+## 0.1.4
+
+### Feature
+
+- Feature: show the 18 Core 2.2.0 accessibility checks (ZMD023–ZMD040) in VS Code, with per-rule settings and links to the rule references.
+- Feature: configure page routes and entry files for checks such as missing ARIA reference targets across resolved components (ZMD025).
+
 ## 0.1.3
 
 ### Bugfix
