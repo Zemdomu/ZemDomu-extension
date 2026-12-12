@@ -7,7 +7,7 @@ const path = require('path');
 const SCHEMA_VERSION = 1;
 const PROTOCOL = Object.freeze({
   pairCount: 5,
-  versions: ['1.105.0', '1.144.0'],
+  versions: ['1.105.0', '1.144.0', '1.150.0'],
   settleMs: 1000,
   typeCount: 20,
   typeCadenceMs: 200,

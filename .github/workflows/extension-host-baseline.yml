@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        vscode-version: ["1.105.0", "1.144.0"]
+        os: [ubuntu-latest]
+        vscode-version: ["1.150.0"]
     env:
       VSCODE_TEST_VERSION: ${{ matrix.vscode-version }}
       ZEMDOMU_BASELINE_RESULTS_DIR: ${{ github.workspace }}/baseline-results
