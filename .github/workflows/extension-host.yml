@@ -1,4 +1,4 @@
-name: Extension Host Performance
+name: Compare Core workspace scan performance
 
 on:
   workflow_dispatch:
@@ -11,14 +11,15 @@ jobs:
     name: Extension Host (${{ matrix.os }}, VS Code ${{ matrix.vscode-version }})
     if: github.repository == 'Zemdomu/ZemDomu-extension'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        vscode-version: ["1.105.0", stable]
+        vscode-version: ["1.150.0"]
     env:
       VSCODE_TEST_VERSION: ${{ matrix.vscode-version }}
+      OPTIMIZED_CORE_COMMIT: b13120d09a80d3cfae9bfcb2c9db4bd596f414fe
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,10 +38,48 @@ jobs:
       - name: Test, package, and inspect VSIX
         run: npm run package
 
-      - name: Measure real VS Code Extension Host performance on Linux
+      - name: Measure published Core on Linux
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: xvfb-run -a npm run test:extension-host
+
+      - name: Measure published Core on Windows
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: npm run test:extension-host
+
+      - name: Replace the locked Core build with the optimized Core build
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/zemdomu-optimized-core"
+          git init "$candidate"
+          git -C "$candidate" fetch --no-tags --depth=1 https://github.com/Zemdomu/ZemDomu-core.git "$OPTIMIZED_CORE_COMMIT"
+          git -C "$candidate" -c advice.detachedHead=false checkout --detach FETCH_HEAD
+          test "$(git -C "$candidate" rev-parse HEAD)" = "$OPTIMIZED_CORE_COMMIT"
+          npm --prefix "$candidate" ci --ignore-scripts --no-audit --no-fund
+          npm --prefix "$candidate" run build
+          CANDIDATE_DIR="$candidate" node --input-type=commonjs <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const currentCore = path.resolve('node_modules/zemdomu');
+          const candidate = process.env.CANDIDATE_DIR;
+          const read = folder => JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));
+          assert.equal(read(candidate).version, read(currentCore).version);
+          assert.deepEqual(read(candidate).dependencies, read(currentCore).dependencies);
+          const out = path.join(currentCore, 'out');
+          fs.rmSync(out, { recursive: true, force: true });
+          fs.cpSync(path.join(candidate, 'out'), out, { recursive: true });
+          JS
+
+      - name: Test, package, and inspect the optimized VSIX
+        run: npm run package
+
+      - name: Measure optimized Core on Linux
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:extension-host
 
-      - name: Measure real VS Code Extension Host performance on Windows
+      - name: Measure optimized Core on Windows
         if: runner.os == 'Windows'
         run: npm run test:extension-host
