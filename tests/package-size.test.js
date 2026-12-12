@@ -7,12 +7,12 @@ const root = path.join(__dirname, '..');
 const checks = {
   '--bundle': {
     label: 'Bundle',
-    path: path.join(root, 'dist', 'extension.js'),
+    files: ['extension.js', 'typescript.js'],
     limit: MAX_BUNDLE_BYTES,
   },
   '--vsix': {
     label: 'VSIX',
-    path: path.join(root, 'dist', 'zemdomu.vsix'),
+    files: ['zemdomu.vsix'],
     limit: MAX_VSIX_BYTES,
   },
 };
@@ -23,11 +23,15 @@ if (requestedChecks.length !== 1 || !checks[requestedChecks[0]]) {
 }
 
 const check = checks[requestedChecks[0]];
-if (!fs.existsSync(check.path)) {
-  throw new Error(`${check.label} not found at ${check.path}.`);
+let bytes = 0;
+for (const file of check.files) {
+  const filename = path.join(root, 'dist', file);
+  if (!fs.existsSync(filename)) {
+    throw new Error(`${check.label} not found at ${filename}.`);
+  }
+  bytes += fs.statSync(filename).size;
 }
 
-const bytes = fs.statSync(check.path).size;
 const mib = (bytes / 1024 / 1024).toFixed(2);
 const limitMib = (check.limit / 1024 / 1024).toFixed(2);
 if (bytes >= check.limit) {

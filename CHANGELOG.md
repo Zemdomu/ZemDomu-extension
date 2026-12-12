@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Performance
+
+- Performance: load the bundled TypeScript compiler on demand so VS Code workspaces without TypeScript project configuration or component dependencies can scan without loading it.
+
 ## 0.1.4
 
 ### Feature

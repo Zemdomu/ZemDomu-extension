@@ -17,6 +17,7 @@ const runtimeFiles = [
   'images/icon.png', 'images/marketplace-cross-component.png',
   'images/marketplace-diagnostic.png', 'images/marketplace-vue-remediation.png',
 ];
+const compilerFile = 'extension/dist/typescript.js';
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function validateRequest(env) {
@@ -48,7 +49,10 @@ export function validateVsix(file, request, exec = execFileSync) {
   const options = { encoding: 'utf8', maxBuffer: maxSize };
   const files = exec('unzip', ['-Z1', file], options).trim().split(/\r?\n/).filter(name => !name.endsWith('/'));
   assert.equal(new Set(files).size, files.length, 'Duplicate archive entries are not allowed.');
-  assert.deepEqual([...files].sort(), ['[Content_Types].xml', 'extension.vsixmanifest', ...runtimeFiles.map(name => `extension/${name}`)].sort(), 'Archive differs from the inspected runtime-only package.');
+  const expected = ['[Content_Types].xml', 'extension.vsixmanifest', ...runtimeFiles.map(name => `extension/${name}`)];
+  // Previously published VSIX files contain the compiler in extension.js.
+  if (files.includes(compilerFile)) expected.push(compilerFile);
+  assert.deepEqual([...files].sort(), expected.sort(), 'Archive differs from the inspected runtime-only package.');
   const pkg = JSON.parse(exec('unzip', ['-p', file, 'extension/package.json'], options));
   assert.equal(pkg.publisher, 'ZachariasErydBerlin', 'Unexpected publisher namespace.');
   assert.equal(pkg.name, 'zemdomu', 'Unexpected extension name.');

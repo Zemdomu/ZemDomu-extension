@@ -55,8 +55,9 @@ function readTextEntry(archivePath, targetPath) {
     .filter(file => file.startsWith('extension/'))
     .map(file => file.slice('extension/'.length));
 
-  for (const required of [
+  const requiredFiles = [
     'dist/extension.js',
+    'dist/typescript.js',
     'package.json',
     'readme.md',
     'changelog.md',
@@ -65,7 +66,8 @@ function readTextEntry(archivePath, targetPath) {
     'images/marketplace-cross-component.png',
     'images/marketplace-diagnostic.png',
     'images/marketplace-vue-remediation.png',
-  ]) {
+  ];
+  for (const required of requiredFiles) {
     assert.ok(extensionFiles.includes(required), `VSIX is missing ${required}`);
   }
 
@@ -89,7 +91,7 @@ function readTextEntry(archivePath, targetPath) {
 
   assert.strictEqual(
     extensionFiles.length,
-    9,
+    requiredFiles.length,
     `VSIX contains unexpected runtime files: ${extensionFiles.join(', ')}`
   );
 

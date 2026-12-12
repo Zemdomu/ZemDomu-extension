@@ -723,7 +723,7 @@
   "scripts": {
     "compile": "tsc -p ./tsconfig.json",
     "watch": "tsc -w",
-    "bundle": "esbuild src/extension.ts --bundle --platform=node --format=cjs --minify --external:vscode --outfile=dist/extension.js",
+    "bundle": "node scripts/bundle.cjs",
     "vscode:prepublish": "npm test && npm run bundle",
     "package": "vsce package --no-dependencies --readme-path docs/USER_GUIDE.md --out dist/zemdomu.vsix && node tests/package-contents.test.js && node tests/package-size.test.js --vsix",
     "test:rule-oracle": "node tests/run-rule-oracle.js",
