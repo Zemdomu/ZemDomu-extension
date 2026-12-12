@@ -44,7 +44,11 @@ function createWorkspace() {
   fs.mkdirSync(path.join(workspacePath, '.vscode'));
   fs.writeFileSync(
     path.join(workspacePath, '.vscode', 'settings.json'),
-    JSON.stringify({ 'zemdomu.run': 'manual' }, null, 2)
+    JSON.stringify({
+      'zemdomu.run': 'manual',
+      // Built-in chat and MCP discovery do not belong to this extension's workload.
+      'chat.disableAIFeatures': true,
+    }, null, 2)
   );
   fs.writeFileSync(
     path.join(workspacePath, 'index.html'),
