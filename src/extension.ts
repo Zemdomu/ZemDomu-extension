@@ -7,6 +7,7 @@ import type { ProjectLinterOptions, LintResult } from "zemdomu";
 
 import { PerformanceDiagnostics } from "./performance-diagnostics";
 import { IssueTracker } from "./issue-tracker";
+import { configuredPages, existingPageEntries } from "./page-settings";
 import { applyInlineDisableDirectives } from "./linter";
 import {
   canonicalDiagnosticToVscode,
@@ -25,6 +26,7 @@ import {
 type FileCacheEntry = {
   etag: string | null;
   diags: vscode.Diagnostic[];
+  hasPageDiagnostics: boolean;
 };
 
 type LintResultWithCode = LintResult & {
@@ -71,6 +73,24 @@ const RULE_NAMES = [
   "requireSingleMain",
   "ariaValidAttrValue",
   "requirePageH1",
+  "requireKeyboardInteraction",
+  "noNestedInteractive",
+  "validAriaReferences",
+  "requireAriaChecked",
+  "requireComboboxAriaControls",
+  "ariaHiddenFocus",
+  "ariaValidAttr",
+  "ariaRoles",
+  "ariaAllowedAttr",
+  "requireAriaWidgetName",
+  "validAutocomplete",
+  "requireDialogName",
+  "requireHoverKeyboardAccess",
+  "requireActiveDescendantFocus",
+  "requireOpenListboxOptions",
+  "allowViewportZoom",
+  "requireAriaParent",
+  "noUnsupportedListboxControls",
 ] as const;
 
 const DOCS_RULES = new Set<string>(RULE_NAMES);
@@ -1267,6 +1287,11 @@ export function activate(context: vscode.ExtensionContext) {
       rootDir,
       perf: perfDiagnostics,
     };
+    if (crossComponentAnalysis && resource && workspaceFolderForUri(resource)) {
+      const configured = configuredPages(c.get("pages", []), rootDir);
+      opts.pages = configured.pages;
+      configured.errors.forEach((error) => log.appendLine(error));
+    }
 
     log.appendLine(
       `Options: cross=${crossComponentAnalysis} depth=${crossComponentDepth} rootDir=${rootDir}`
@@ -1341,17 +1366,18 @@ export function activate(context: vscode.ExtensionContext) {
   function applyDiagnosticsCached(
     uri: vscode.Uri,
     diags: vscode.Diagnostic[],
-    etag: string | null
+    etag: string | null,
+    hasPageDiagnostics: boolean
   ) {
     const fp = uri.fsPath;
     const prev = diagCache.get(fp);
     if (prev && equalDiagnostics(prev.diags, diags)) {
       // No visual churn, keep cache fresh if etag changed
-      diagCache.set(fp, { etag, diags: prev.diags });
+      diagCache.set(fp, { etag, diags: prev.diags, hasPageDiagnostics });
       return false; // not updated
     }
     diagnostics.set(uri, diags);
-    diagCache.set(fp, { etag, diags });
+    diagCache.set(fp, { etag, diags, hasPageDiagnostics });
     issueTracker.updateFile(uri, diags);
     return true; // updated
   }
@@ -1363,7 +1389,10 @@ export function activate(context: vscode.ExtensionContext) {
     diags: vscode.Diagnostic[],
     etag: string | null
   ) {
-    const updated = applyDiagnosticsCached(uri, diags, etag);
+    const hasPageDiagnostics = results.some((result) =>
+      isCanonicalLintResult(result) && result.canonicalDiagnostic.page !== undefined
+    );
+    const updated = applyDiagnosticsCached(uri, diags, etag, hasPageDiagnostics);
     if (verboseLogging) {
       const keys = results.map((r) => keyLint(r));
       verboseEvent({
@@ -1525,8 +1554,25 @@ export function activate(context: vscode.ExtensionContext) {
         currentGroupFiles: group.entries.length,
       });
       const options = buildOptions(group.resource, group.rootDir);
+      const configured = options.pages?.length
+        ? await existingPageEntries(options.pages, group.rootDir)
+        : { files: [], errors: [] };
+      configured.errors.forEach((error) => log.appendLine(error));
+      const existing = new Set(configured.files);
+      options.pages = options.pages?.filter((page) => existing.has(path.resolve(group.rootDir, page.entryFile)));
+      // A child whose composed finding cleared may be absent from the new diagnostic map.
+      const previousFiles = [...diagCache].flatMap(([file, cache]) =>
+        cache.hasPageDiagnostics && analysisRoot(vscode.Uri.file(file)) === group.rootDir ? [file] : []
+      );
+      const previousEntries = await Promise.all(previousFiles.map(async (file) => {
+        try { await fs.access(file); return file; } catch { return undefined; }
+      }));
+      const entryPaths = [...new Set([
+        ...group.entries.map((entry) => entry.fsPath),
+        ...configured.files,
+        ...previousEntries.filter((file): file is string => file !== undefined),
+      ])];
       const groupCore = new ProjectLinter(options);
-      const entryPaths = group.entries.map((entry) => entry.fsPath);
       const groupMap = await lintProjectForPresentation(
         groupCore,
         entryPaths,
