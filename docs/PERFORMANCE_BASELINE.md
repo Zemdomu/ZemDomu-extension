@@ -36,12 +36,31 @@ against both VS Code 1.105.0 and the current stable version. Shared hosted
 runners use activation regression ceilings of 1.2 seconds on Linux and 1.8
 seconds on Windows and a 750-ms on-type ceiling on Windows because hosted CPU
 performance differs from the reference machine. Hosted save-window RSS must
-stay below 275 MiB, with a reviewed 300-MiB allowance only for actual VS Code
-1.144.0. The minimum version and unreviewed runtime versions retain 275 MiB;
+stay below 275 MiB, with reviewed allowances of 300 MiB for actual VS Code
+1.144.0 and 320 MiB for actual VS Code 1.150.0 on GitHub-hosted Ubuntu.
+The minimum version and unreviewed runtime versions retain 275 MiB;
 the moving `stable` label alone cannot select the allowance. Linux on-type
 plus all on-save and growth budgets are unchanged. Any exceeded ceiling fails
 that matrix cell; the stricter
 500-ms and 250-MiB release budgets remain enforced everywhere else.
+
+## 2026-12-12 hosted Ubuntu memory review
+
+The owner approved a 320 MiB limit for the GitHub-hosted `ubuntu-latest` job
+running actual VS Code 1.150.0. The published 0.1.3 build peaked at 300.29 MiB.
+The 0.1.4 release candidate with Core 2.2.0 peaked at 280.54 and 295.59 MiB
+in the existing 100-save gate. Measured memory growth was 0% and 0.04%.
+The allowance leaves 24.41 MiB above the higher 0.1.4 peak.
+[Published baseline](https://github.com/Zemdomu/ZemDomu-extension/actions/runs/48949108864/job/150551834142) ·
+[Candidate run](https://github.com/Zemdomu/ZemDomu-extension/actions/runs/48948409946/job/150549611891) ·
+[Candidate rerun](https://github.com/Zemdomu/ZemDomu-extension/actions/runs/48948863987/job/150551057772)
+
+The [paired Ubuntu experiment](https://github.com/Zemdomu/ZemDomu-extension/actions/runs/48951660426)
+used an experimental 0.1.4 build with a separate TypeScript bundle. Across five
+pairs, the save-window peak ranged from 238.26 to 249.88 MiB with an inert
+extension and from 277.95 to 296.85 MiB with ZemDomu active. Windows, local,
+minimum-version, latency, growth, activation and diagnostic checks retain
+their existing limits.
 
 ## 2026-10-30 hosted memory review
 

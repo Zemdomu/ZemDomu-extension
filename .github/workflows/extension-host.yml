@@ -39,6 +39,8 @@ jobs:
 
       - name: Measure real VS Code Extension Host performance on Linux
         if: runner.os == 'Linux'
+        env:
+          ZEMDOMU_PERF_RUNNER_IMAGE: ${{ matrix.os }}
         run: xvfb-run -a npm run test:extension-host
 
       - name: Measure real VS Code Extension Host performance on Windows
