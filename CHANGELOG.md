@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Docs
+
+- Docs: credit Zelcus in the extension author metadata.
+
 ## 0.1.4
 
 ### Feature
