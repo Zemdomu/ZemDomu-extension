@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Security
+
+- Security: update the HTML parser, VSIX packaging, and coverage dependencies to address upstream advisories.
+
 ## 0.1.4
 
 ### Feature
